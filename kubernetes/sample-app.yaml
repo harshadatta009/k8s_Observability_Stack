@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: observability-sample-app
+  labels:
+    app: observability-sample-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: observability-sample-app
+  template:
+    metadata:
+      labels:
+        app: observability-sample-app
+    spec:
+      containers:
+      - name: sample-app
+        image: devops/sample-app:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: observability-sample-app-svc
+  labels:
+    app: observability-sample-app
+spec:
+  selector:
+    app: observability-sample-app
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8080

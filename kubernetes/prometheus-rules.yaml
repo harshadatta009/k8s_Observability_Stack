@@ -1,0 +1,27 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sample-app-alerts
+  labels:
+    app: observability-sample-app
+    # ensure your prometheus deployment is configured to read this label or doesn't use nil selector
+spec:
+  groups:
+  - name: sample-app.rules
+    rules:
+    - alert: HighErrorRate
+      expr: sum(rate(http_requests_total{status="500"}[5m])) by (app) / sum(rate(http_requests_total[5m])) by (app) > 0.05
+      for: 2m
+      labels:
+        severity: critical
+      annotations:
+        summary: "High Error Rate on Sample App"
+        description: "The HTTP error rate (5xx) is above 5% over the last 5 minutes (current value: {{$value}})."
+    - alert: HighLatencyP95
+      expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le, app)) > 0.5
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High Latency (P95) on Sample App"
+        description: "The 95th percentile latency is above 500ms over the last 5 minutes."

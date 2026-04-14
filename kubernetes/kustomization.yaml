@@ -1,0 +1,14 @@
+resources:
+  - sample-app.yaml
+  - service-monitor.yaml
+  - prometheus-rules.yaml
+
+configMapGenerator:
+- name: observability-dashboards
+  namespace: monitoring
+  files:
+    - latency-slo-dashboard.json=dashboards/latency-slo-dashboard.json
+    - pod-metrics-dashboard.json=dashboards/pod-metrics-dashboard.json
+  options:
+    labels:
+      grafana_dashboard: "1"

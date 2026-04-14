@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: sample-app-monitor
+  labels:
+    app: observability-sample-app
+    release: prometheus # standard label used to discover service monitors if not configured otherwise
+spec:
+  selector:
+    matchLabels:
+      app: observability-sample-app
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 15s
